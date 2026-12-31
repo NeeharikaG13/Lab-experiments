@@ -1,0 +1,173 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Student
+{
+    int rollno;
+    char name[50];
+    float marks;
+};
+
+int main()
+{
+    struct Student s[100], temp;
+    FILE *fp;
+    int choice, n, i, roll, found;
+
+    do
+    {
+        printf("\n===== STUDENT RECORD MANAGEMENT SYSTEM =====\n");
+        printf("1. Add Student Record\n");
+        printf("2. Display All Records\n");
+        printf("3. Search Student Record\n");
+        printf("4. Update Student Record\n");
+        printf("5. Exit\n");
+
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch(choice)
+        {
+            case 1:
+                fp = fopen("student.dat", "ab");
+
+                if(fp == NULL)
+                {
+                    printf("File cannot be opened!\n");
+                    break;
+                }
+
+                printf("Enter number of students: ");
+                scanf("%d", &n);
+
+                if(n < 1 || n > 100)
+                {
+                    printf("Invalid number of students!\n");
+                    fclose(fp);
+                    break;
+                }
+
+                for(i = 0; i < n; i++)
+                {
+                    printf("\nEnter Roll Number: ");
+                    scanf("%d", &s[i].rollno);
+
+                    printf("Enter Name: ");
+                    scanf(" %49[^\n]", s[i].name);
+
+                    printf("Enter Marks: ");
+                    scanf("%f", &s[i].marks);
+
+                    fwrite(&s[i], sizeof(struct Student), 1, fp);
+                }
+
+                fclose(fp);
+                printf("\nRecords added successfully!\n");
+                break;
+
+            case 2:
+                fp = fopen("student.dat", "rb");
+
+                if(fp == NULL)
+                {
+                    printf("No records found!\n");
+                    break;
+                }
+
+                printf("\n----- STUDENT RECORDS -----\n");
+
+                while(fread(&temp, sizeof(struct Student), 1, fp) == 1)
+                {
+                    printf("\nRoll Number: %d", temp.rollno);
+                    printf("\nName: %s", temp.name);
+                    printf("\nMarks: %.2f\n", temp.marks);
+                }
+
+                fclose(fp);
+                break;
+
+            case 3:
+                fp = fopen("student.dat", "rb");
+
+                if(fp == NULL)
+                {
+                    printf("No records found!\n");
+                    break;
+                }
+
+                printf("Enter Roll Number to Search: ");
+                scanf("%d", &roll);
+
+                found = 0;
+
+                while(fread(&temp, sizeof(struct Student), 1, fp) == 1)
+                {
+                    if(temp.rollno == roll)
+                    {
+                        printf("\nStudent Record Found!\n");
+                        printf("Roll Number: %d\n", temp.rollno);
+                        printf("Name: %s\n", temp.name);
+                        printf("Marks: %.2f\n", temp.marks);
+                        found = 1;
+                        break;
+                    }
+                }
+
+                if(found == 0)
+                    printf("\nStudent Record Not Found!\n");
+
+                fclose(fp);
+                break;
+
+            case 4:
+                fp = fopen("student.dat", "rb+");
+
+                if(fp == NULL)
+                {
+                    printf("No records found!\n");
+                    break;
+                }
+
+                printf("Enter Roll Number to Update: ");
+                scanf("%d", &roll);
+
+                found = 0;
+
+                while(fread(&temp, sizeof(struct Student), 1, fp) == 1)
+                {
+                    if(temp.rollno == roll)
+                    {
+                        printf("\nEnter New Name: ");
+                        scanf(" %49[^\n]", temp.name);
+
+                        printf("Enter New Marks: ");
+                        scanf("%f", &temp.marks);
+
+                        fseek(fp, -(long)sizeof(struct Student), SEEK_CUR);
+
+                        fwrite(&temp, sizeof(struct Student), 1, fp);
+
+                        found = 1;
+                        printf("\nRecord Updated Successfully!\n");
+                        break;
+                    }
+                }
+
+                if(found == 0)
+                    printf("\nStudent Record Not Found!\n");
+
+                fclose(fp);
+                break;
+
+            case 5:
+                printf("\nExiting Program...\n");
+                exit(0);
+
+            default:
+                printf("\nInvalid Choice! Please try again.\n");
+        }
+
+    } while(choice != 5);
+
+    return 0;
+}
